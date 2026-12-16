@@ -20,8 +20,8 @@ This repository contains a Terraform configuration to deploy a complete monitori
 
 1. Clone this repository:
 ```
-git clone https://github.com/pooyanazad/k8s-monitoring-stack.git
-cd k8s-monitoring-stack
+git clone https://github.com/pooyanazad/Infrastructure-Monitoring-Stack.git
+cd Infrastructure-Monitoring-Stack
 ```
 
 2. Initialize Terraform:
