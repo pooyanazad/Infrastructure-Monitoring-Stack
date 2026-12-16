@@ -16,9 +16,26 @@ locals {
       persistentVolume = { enabled = true, size = "8Gi" }
       retention        = "7d"
     }
+    serverFiles = {
+      "alerting_rules.yml" = yamldecode(file("${path.module}/prometheus-rules.yml"))
+    }
+    # Keep the existing standalone releases as the only owners of these exporters.
+    "prometheus-node-exporter" = { enabled = false }
+    "kube-state-metrics"       = { enabled = false }
+
     alertmanager = {
       enabled     = true
       persistence = { enabled = true, size = "2Gi" }
+      # Mount the Terraform-managed Secret at the chart's default config path.
+      config          = { enabled = false }
+      configmapReload = { enabled = false }
+      podAnnotations  = { "checksum/alertmanager-config" = sha256(local.alertmanager_yaml) }
+      extraSecretMounts = [{
+        name       = "alertmanager-config"
+        secretName = local.alertmanager_secret
+        mountPath  = "/etc/alertmanager"
+        readOnly   = true
+      }]
     }
   }
 

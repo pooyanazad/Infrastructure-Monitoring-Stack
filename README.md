@@ -52,6 +52,10 @@ kubectl port-forward --namespace monitoring svc/grafana 3000:80
 
 Then open your browser and navigate to http://localhost:3000
 
+## Check alerting
+
+Run `kubectl -n monitoring port-forward svc/prometheus-server 9090:80` and open [Rules](http://localhost:9090/rules) to check the loaded groups. Check Alertmanager under [Status](http://localhost:9090/status).
+
 ## Customization
 
 - Update the `cloudwatch-exporter-config.yml` file to monitor additional AWS services
@@ -70,7 +74,7 @@ Then open your browser and navigate to http://localhost:3000
 ## Important Notes
 
 - The default Grafana admin password is set to `admin` in the Terraform code. Change this for production use.
-- Update the Slack webhook URL in `alertmanager.yml` before deploying.
+- Prometheus loads `prometheus-rules.yml` on apply. Alertmanager mounts the configuration Secret and uses a local receiver with no external notifications.
 - Make sure your AWS credentials have permissions to read CloudWatch metrics.
 
 
