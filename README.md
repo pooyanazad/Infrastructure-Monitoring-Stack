@@ -12,11 +12,13 @@ This repository contains a Terraform configuration to deploy a complete monitori
 ## Prerequisites
 
 - AWS CLI configured with appropriate permissions
-- Terraform installed (version 1.0+)
+- Terraform 1.5 or later (below 2.0)
 - kubectl installed and configured to connect to your Kubernetes cluster
-- Helm 3 installed
+- Kubernetes 1.25+ with a default StorageClass and a kubeconfig at `~/.kube/config` (override with `TF_VAR_kubeconfig_path`)
 
 ## Deployment Instructions
+
+For existing installations, review the pinned chart versions in `values.tf` and back up persistent data before upgrading. Check the target cluster and review the plan before applying.
 
 1. Clone this repository:
 ```
@@ -59,7 +61,7 @@ Then open your browser and navigate to http://localhost:3000
 
 ## File Structure
 
-- `main.tf`: Main Terraform configuration file
+- `main.tf`, `versions.tf` and `values.tf` define the releases, providers and chart settings.
 - `cloudwatch-exporter-config.yml`: Configuration for AWS CloudWatch metrics to collect
 - `alertmanager.yml`: Alertmanager configuration with notification settings
 - `grafana-dashboards.yaml`: Grafana dashboard configurations
@@ -72,5 +74,5 @@ Then open your browser and navigate to http://localhost:3000
 - Make sure your AWS credentials have permissions to read CloudWatch metrics.
 
 
-## Direct me:
+## Contact
 - pooyan.azadparvar@gmail.com
