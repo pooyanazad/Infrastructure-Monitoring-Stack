@@ -71,10 +71,14 @@ Run `kubectl -n monitoring port-forward svc/prometheus-server 9090:80` and open 
 - `grafana-dashboards.yaml`: Grafana dashboard configurations
 - `prometheus-rules.yml`: Prometheus alerting rules
 
+## Optional Slack notifications
+
+After the first deployment, provision a Secret in `monitoring` with the webhook URL in the key `webhook`. Set `TF_VAR_slack_webhook_secret` to the Secret name, then review the plan and apply again. Keep the URL out of Git and Terraform variables. Leave the variable unset to disable Slack.
+
 ## Important Notes
 
-- The default Grafana admin password is set to `admin` in the Terraform code. Change this for production use.
-- Prometheus loads `prometheus-rules.yml` on apply. Alertmanager mounts the configuration Secret and uses a local receiver with no external notifications.
+- Grafana generates an admin password on first install. Rotate any previous default password in existing installations.
+- Prometheus loads `prometheus-rules.yml` on apply. Alertmanager mounts the configuration Secret and sends no external notifications by default.
 - Make sure your AWS credentials have permissions to read CloudWatch metrics.
 
 

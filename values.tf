@@ -1,3 +1,9 @@
+variable "slack_webhook_secret" {
+  description = "Existing Secret in monitoring with the Slack URL in key webhook. Null disables Slack notifications."
+  type        = string
+  default     = null
+}
+
 locals {
   prometheus_repo = "https://prometheus-community.github.io/helm-charts"
   chart_versions = {
@@ -9,7 +15,13 @@ locals {
   }
 
   alertmanager_secret = "alertmanager-config"
-  alertmanager_yaml   = file("${path.module}/alertmanager.yml")
+  alertmanager        = yamldecode(file("${path.module}/alertmanager.yml"))
+  # Keep the receiver valid without requiring a webhook for a local installation.
+  alertmanager_yaml = yamlencode(merge(local.alertmanager, {
+    receivers = [for receiver in local.alertmanager.receivers : merge(receiver,
+      receiver.name == "slack" && var.slack_webhook_secret == null ? { slack_configs = [] } : {}
+    )]
+  }))
 
   prometheus_values = {
     server = {
@@ -30,18 +42,22 @@ locals {
       config          = { enabled = false }
       configmapReload = { enabled = false }
       podAnnotations  = { "checksum/alertmanager-config" = sha256(local.alertmanager_yaml) }
-      extraSecretMounts = [{
+      extraSecretMounts = concat([{
         name       = "alertmanager-config"
         secretName = local.alertmanager_secret
         mountPath  = "/etc/alertmanager"
         readOnly   = true
-      }]
+        }], var.slack_webhook_secret == null ? [] : [{
+        name       = "slack-webhook"
+        secretName = var.slack_webhook_secret
+        mountPath  = "/etc/alertmanager-slack"
+        readOnly   = true
+      }])
     }
   }
 
   grafana_values = {
-    adminPassword = "admin"
-    persistence   = { enabled = true, size = "5Gi" }
+    persistence = { enabled = true, size = "5Gi" }
     datasources = {
       "datasources.yaml" = {
         apiVersion = 1
