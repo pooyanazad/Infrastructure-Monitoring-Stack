@@ -82,5 +82,16 @@ After the first deployment, provision a Secret in `monitoring` with the webhook 
 - Make sure your AWS credentials have permissions to read CloudWatch metrics.
 
 
+## Validation
+
+With Terraform 1.7+ run the same checks as CI. Tests use mock providers and require no cluster credentials.
+
+```sh
+terraform fmt -check -recursive
+terraform init -backend=false -input=false -lockfile=readonly
+terraform validate
+terraform test
+```
+
 ## Contact
 - pooyan.azadparvar@gmail.com
