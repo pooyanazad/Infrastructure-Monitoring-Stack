@@ -38,6 +38,8 @@ resource "helm_release" "prometheus" {
   version    = local.chart_versions.prometheus
   namespace  = kubernetes_namespace.monitoring.metadata[0].name
   values     = [yamlencode(local.prometheus_values)]
+
+  depends_on = [kubernetes_secret.alertmanager_config]
 }
 
 resource "helm_release" "grafana" {
